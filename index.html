@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#08afc0">
+  <title>پیک تهران | نسخه سفیران</title>
+  <link rel="manifest" href="manifest.json">
+  <!-- فونت و آیکون‌ها -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #08afc0;
+      --primary-dark: #068e9c;
+      --primary-light: #e6f7f9;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    #app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0,0,0,0.05);
+    }
+
+    /* هدر بالایی */
+    header {
+      background-color: var(--primary);
+      color: white;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(8, 175, 192, 0.2);
+    }
+
+    .driver-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: white;
+      border: 2px solid rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 20px;
+    }
+
+    .driver-name {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    /* سوییچ وضعیت آنلاین / آفلاین */
+    .status-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(255,255,255,0.4);
+      transition: .3s;
+      border-radius: 30px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #22c55e;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* محتوای صفحات */
+    .content {
+      flex: 1;
+      padding: 14px;
+      padding-bottom: 90px;
+      overflow-y: auto;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* نقشه شبیه‌سازی شده */
+    .map-preview {
+      width: 100%;
+      height: 140px;
+      border-radius: 16px;
+      background: #e5edf0 url('https://tile.openstreetmap.org/14/10636/6335.png') center/cover;
+      position: relative;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .map-pin {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--primary);
+      font-size: 32px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.15); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* کارت درآمد و آمار */
+    .earnings-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      margin-bottom: 18px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .earnings-title {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .earnings-amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    /* لیست سفارش‌ها */
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .order-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .vendor-img {
+      width: 65px;
+      height: 65px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #eee;
+    }
+
+    .vendor-info {
+      flex: 1;
+    }
+
+    .vendor-name {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .trip-detail {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .order-footer {
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-fee {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .btn-accept {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-accept:active {
+      transform: scale(0.97);
+      background: var(--primary-dark);
+    }
+
+    /* استایل تب حسابداری و سایر */
+    .list-group {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .list-item {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .list-item-right i {
+      color: var(--primary);
+      width: 20px;
+      text-align: center;
+    }
+
+    /* نوار ناوبری پایین */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #94a3b8;
+      font-size: 11px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      gap: 4px;
+    }
+
+    .nav-item i {
+      font-size: 20px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* پیام اعلان شبیه اسنک‌بار */
+    .toast {
+      position: fixed;
+      bottom: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app-container">
+  
+  <!-- هدر اپلیکیشن سفیر -->
+  <header>
+    <div class="driver-profile">
+      <div class="avatar"><i class="fa-solid fa-motorcycle"></i></div>
+      <div class="driver-name">سلام، علی رضایی</div>
+    </div>
+    <div class="status-toggle">
+      <span id="status-text">آنلاین</span>
+      <label class="switch">
+        <input type="checkbox" id="driver-toggle" checked onchange="toggleOnline(this)">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <!-- محتوای متغیر بر اساس تب‌ها -->
+  <div class="content">
+
+    <!-- تب ۱: خانه -->
+    <div id="tab-home" class="tab-view active">
+      <!-- نقشه آنلاین -->
+      <div class="map-preview">
+        <div class="map-pin"><i class="fa-solid fa-location-dot"></i></div>
+      </div>
+
+      <!-- کارت خلاصه درآمد -->
+      <div class="earnings-card">
+        <div class="earnings-title">درآمد امروز</div>
+        <div class="earnings-amount" id="today-income">۳۸۵,۰۰۰ تومان</div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-label">سفارش‌ها</div>
+            <div class="stat-value" id="today-trips">۸</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">ساعت آنلاین</div>
+            <div class="stat-value">۵:۲۰</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">امتیاز</div>
+            <div class="stat-value">۴٫۸ ★</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- سفارش‌های در دسترس -->
+      <div class="section-title">
+        <span>سفارش‌های پیشنهادی</span>
+        <span style="font-size: 12px; color: var(--muted);" id="orders-count">۲ سفارش</span>
+      </div>
+
+      <div id="orders-list">
+        <!-- آیتم نمونه ۱ -->
+        <div class="order-card" id="order-1">
+          <div class="order-header">
+            <img class="vendor-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=150" alt="رستوران">
+            <div class="vendor-info">
+              <div class="vendor-name">رستوران بهار</div>
+              <div class="trip-detail"><i class="fa-solid fa-route"></i> ۲٫۴ کیلومتر فاصله با شما</div>
+              <div class="trip-detail"><i class="fa-solid fa-location-crosshairs"></i> مقصد: میدان ونک</div>
+            </div>
+          </div>
+          <div class="order-footer">
+            <div class="order-fee">۷۵,۰۰۰ تومان</div>
+            <button class="btn-accept" onclick="acceptOrder('order-1', 'رستوران بهار', 75000)">پذیرش سفارش</button>
+          </div>
+        </div>
+
+        <!-- آیتم نمونه ۲ -->
+        <div class="order-card" id="order-2">
+          <div class="order-header">
+            <img class="vendor-img" src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=150" alt="فست فود">
+            <div class="vendor-info">
+              <div class="vendor-name">پیتزا پرسپولیس</div>
+              <div class="trip-detail"><i class="fa-solid fa-route"></i> ۱٫۱ کیلومتر فاصله با شما</div>
+              <div class="trip-detail"><i class="fa-solid fa-location-crosshairs"></i> مقصد: خیابان گاندی</div>
+            </div>
+          </div>
+          <div class="order-footer">
+            <div class="order-fee">۵۵,۰۰۰ تومان</div>
+            <button class="btn-accept" onclick="acceptOrder('order-2', 'پیتزا پرسپولیس', 55000)">پذیرش سفارش</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- تب ۲: سفارش‌ها -->
+    <div id="tab-orders" class="tab-view">
+      <div class="section-title">سفارش‌های در حال انجام</div>
+      <div id="active-trips">
+        <p style="text-align: center; color: var(--muted); padding: 30px 0;">سفارش فعالی ندارید.</p>
+      </div>
+    </div>
+
+    <!-- تب ۳: حسابداری -->
+    <div id="tab-accounting" class="tab-view">
+      <div class="earnings-card">
+        <div class="earnings-title">موجودی قابل تسویه</div>
+        <div class="earnings-amount">۱,۲۴۰,۰۰۰ تومان</div>
+        <button class="btn-accept" style="width: 100%; margin-top: 10px;" onclick="showToast('درخواست تسویه ثبت شد')">درخواست تسویه حساب</button>
+      </div>
+
+      <div class="section-title">تراکنش‌های اخیر</div>
+      <div class="list-group">
+        <div class="list-item">
+          <div>
+            <div style="font-weight: bold;">تسویه به شماره شبا ۵۰۳۱***</div>
+            <div style="font-size: 11px; color: var(--muted);">دیروز - ۱۸:۳۰</div>
+          </div>
+          <span style="color: var(--success); font-weight: bold;">+ ۸۵۰,۰۰۰ تومان</span>
+        </div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight: bold;">پاداش عملکرد هفتگی</div>
+            <div style="font-size: 11px; color: var(--muted);">۲۴ آذر</div>
+          </div>
+          <span style="color: var(--success); font-weight: bold;">+ ۱۰۰,۰۰۰ تومان</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- تب ۴: سایر -->
+    <div id="tab-more" class="tab-view">
+      <div class="list-group">
+        <div class="list-item" onclick="showToast('بخش مشخصات باز شد')">
+          <div class="list-item-right"><i class="fa-solid fa-user"></i> <span>مشخصات فردی و مدارک موتور</span></div>
+          <i class="fa-solid fa-chevron-left" style="color: #cbd5e1;"></i>
+        </div>
+        <div class="list-item" onclick="showToast('پشتیبانی: ۰۲۱۸۸۸۸۸۸۸۸')">
+          <div class="list-item-right"><i class="fa-solid fa-headset"></i> <span>پشتیبانی آنلاین سفیران</span></div>
+          <i class="fa-solid fa-chevron-left" style="color: #cbd5e1;"></i>
+        </div>
+        <div class="list-item">
+          <div class="list-item-right"><i class="fa-solid fa-volume-high"></i> <span>صدای اعلام سفارش جدید</span></div>
+          <input type="checkbox" checked>
+        </div>
+        <div class="list-item" onclick="showToast('نسخه ۱٫۰٫۰ سفیران')">
+          <div class="list-item-right"><i class="fa-solid fa-circle-info"></i> <span>درباره برنامه</span></div>
+          <span style="font-size: 12px; color: var(--muted);">نسخه ۱٫۰٫۰</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- نوار ناوبری پایین صفحه -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <i class="fa-solid fa-house"></i>
+      <span>خانه</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('orders', this)">
+      <i class="fa-solid fa-clipboard-list"></i>
+      <span>سفارش‌ها</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('accounting', this)">
+      <i class="fa-solid fa-wallet"></i>
+      <span>حسابداری</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('more', this)">
+      <i class="fa-solid fa-ellipsis"></i>
+      <span>سایر</span>
+    </button>
+  </nav>
+
+  <!-- توست اعلان -->
+  <div class="toast" id="toast">پیام سیستم</div>
+</div>
+
+<script>
+  let isOnline = true;
+  let income = 385000;
+  let tripCount = 8;
+
+  function switchTab(tabId, el) {
+    document.querySelectorAll('.tab-view').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function toggleOnline(toggle) {
+    isOnline = toggle.checked;
+    const txt = document.getElementById('status-text');
+    const ordersList = document.getElementById('orders-list');
+    
+    if (isOnline) {
+      txt.textContent = 'آنلاین';
+      ordersList.style.display = 'block';
+      showToast('شما آنلاین شدید. سفارش‌ها دریافت می‌شوند.');
+    } else {
+      txt.textContent = 'آفلاین';
+      ordersList.style.display = 'none';
+      showToast('شما آفلاین شدید.');
+    }
+  }
+
+  function acceptOrder(id, name, fee) {
+    const card = document.getElementById(id);
+    if (!card) return;
+    
+    card.remove();
+    showToast(`سفارش «${name}» قبول شد!`);
+
+    // بروزرسانی درآمد
+    income += fee;
+    tripCount += 1;
+    document.getElementById('today-income').textContent = income.toLocaleString('fa-IR') + ' تومان';
+    document.getElementById('today-trips').textContent = tripCount.toLocaleString('fa-IR');
+
+    // انتقال به تب سفارش‌های فعال
+    const activeBox = document.getElementById('active-trips');
+    activeBox.innerHTML = `
+      <div class="order-card" style="border: 2px solid var(--primary);">
+        <div style="font-weight: bold; margin-bottom: 6px;">در حال انجام: ${name}</div>
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">لطفاً جهت تحویل سفارش به آدرس مبدا مراجعه کنید.</p>
+        <button class="btn-accept" style="width: 100%; background: var(--success);" onclick="finishTrip(this)">تحویل داده شد ✓</button>
+      </div>
+    `;
+  }
+
+  function finishTrip(btn) {
+    btn.parentElement.remove();
+    document.getElementById('active-trips').innerHTML = '<p style="text-align: center; color: var(--muted); padding: 30px 0;">سفارش فعالی ندارید.</p>';
+    showToast('سفارش با موفقیت تحویل داده شد!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ثبت سرویس ورکر برای PWA
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+</body>
+</html>
